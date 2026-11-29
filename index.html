@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Campus Lost & Found</title>
+<style>
+:root{--navy:#14243b;--blue:#3768e5;--bg:#f5f7fb;--ink:#172337;--muted:#66758b;--line:#e4e9f1;--green:#16835d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#14243b,#234c83);color:white;padding:22px clamp(16px,5vw,54px)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:20px;max-width:1200px;margin:auto}
+.brand{font-size:22px;font-weight:800}.brand span{color:#9dc3ff}
+nav{display:flex;gap:18px;flex-wrap:wrap}nav a{color:#e9f1ff;text-decoration:none;font-weight:600;font-size:14px}
+.hero{max-width:1200px;margin:26px auto 0;padding:0 clamp(16px,5vw,54px);display:flex;justify-content:space-between;gap:25px;align-items:center}
+.hero h1{font-size:clamp(27px,4vw,42px);margin:0 0 10px}.hero p{max-width:620px;color:#d7e4f8;margin:0;line-height:1.55}
+main{max-width:1200px;margin:26px auto;padding:0 clamp(16px,5vw,54px)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+.stat{background:white;border:1px solid var(--line);border-radius:16px;padding:16px}.stat strong{display:block;font-size:25px}.stat small{color:var(--muted)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}.toolbar input,.toolbar select{padding:12px;border:1px solid var(--line);border-radius:10px;background:white;font:inherit}.toolbar input{flex:1;min-width:190px}
+button{cursor:pointer;border:0;border-radius:10px;padding:11px 15px;font-weight:700;font:inherit}.primary{background:var(--blue);color:white}.secondary{background:#e9efff;color:#234fbe}.danger{background:#fff0f0;color:#a42e37}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button{background:white;border:1px solid var(--line);color:var(--muted)}.tabs button.active{background:var(--blue);color:white;border-color:var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.card{background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 3px 14px rgba(26,45,76,.04)}
+.image{height:140px;background:linear-gradient(135deg,#dce8fb,#f1f5fb);display:flex;align-items:center;justify-content:center;font-size:55px}.content{padding:15px}.content h3{margin:0 0 8px}.meta{color:var(--muted);font-size:13px;line-height:1.7}.badge{display:inline-block;border-radius:30px;padding:5px 9px;font-size:12px;font-weight:700;background:#eaf1ff;color:#2454c7}.badge.found{background:#e4f6ee;color:#14754f}.badge.claimed{background:#fff0dd;color:#9a5a08}
+.cardfoot{display:flex;justify-content:space-between;align-items:center;margin-top:13px;gap:8px}
+.empty{background:white;border:1px dashed #cbd5e1;border-radius:15px;padding:30px;text-align:center;color:var(--muted);grid-column:1/-1}
+.modal{display:none;position:fixed;inset:0;background:#0d1727a8;z-index:5;align-items:center;justify-content:center;padding:16px}.modal.open{display:flex}.modalbox{background:white;border-radius:18px;padding:22px;max-width:560px;width:100%;max-height:90vh;overflow:auto}.modalbox h2{margin-top:0}
+form{display:grid;grid-template-columns:1fr 1fr;gap:12px}form .full{grid-column:1/-1}label{font-size:13px;font-weight:700}input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;margin-top:5px;font:inherit}textarea{min-height:75px;resize:vertical}.form-actions{display:flex;justify-content:flex-end;gap:8px}
+footer{text-align:center;color:var(--muted);padding:30px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.hero{display:block}.stats{grid-template-columns:1fr 1fr 1fr}}
+@media(max-width:580px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:1/-1}.top{align-items:flex-start;flex-direction:column}.hero{padding-top:10px}form{grid-template-columns:1fr}form .full{grid-column:auto}}
+</style>
+</head>
+<body>
+<header>
+<div class="top"><div class="brand">Campus <span>Lost & Found</span></div><nav><a href="#items">Browse Items</a><a href="#report">Report Item</a><a href="#about">About</a></nav></div>
+<div class="hero"><div><h1>Lost something? Found something?</h1><p>A campus community space to reunite people with their belongings. Search current listings or report an item in a few simple steps.</p></div><button class="primary" onclick="openModal()">＋ Report an Item</button></div>
+</header>
+<main>
+<div class="stats"><div class="stat"><strong id="totalCount">0</strong><small>Items listed</small></div><div class="stat"><strong id="foundCount">0</strong><small>Found items</small></div><div class="stat"><strong id="resolvedCount">0</strong><small>Returned / resolved</small></div></div>
+<section id="items">
+<h2>Browse listings</h2>
+<div class="toolbar"><input id="search" placeholder="Search item, description or location…" oninput="render()"><select id="category" onchange="render()"><option value="">All categories</option><option>Electronics</option><option>Books & Stationery</option><option>Clothing</option><option>Accessories</option><option>Other</option></select><select id="status" onchange="render()"><option value="">All statuses</option><option>Lost</option><option>Found</option><option>Claimed</option><option>Returned</option></select></div>
+<div class="tabs"><button class="active" onclick="setQuick('all',this)">All</button><button onclick="setQuick('Lost',this)">Lost</button><button onclick="setQuick('Found',this)">Found</button><button onclick="setQuick('Returned',this)">Returned</button></div>
+<div class="grid" id="cards"></div>
+</section>
+<section id="about" style="margin-top:40px;background:white;padding:22px;border-radius:16px;border:1px solid var(--line)"><h2>How it works</h2><ol><li>Post details of an item you lost or found.</li><li>Search listings using keywords, category, and status.</li><li>Use the “I may be the owner” action to submit a claim request.</li><li>Coordinate safe verification and return through campus-approved channels.</li></ol><p class="meta">Prototype note: this demonstration stores entries in this browser only. It does not use a server or send notifications.</p></section>
+</main><footer>Campus Lost & Found • Student project prototype</footer>
+<div class="modal" id="modal"><div class="modalbox"><h2 id="modalTitle">Report an item</h2><form id="itemForm">
+<div><label>Item title *</label><input name="title" required placeholder="e.g. Blue water bottle"></div>
+<div><label>Type *</label><select name="type" required><option>Lost</option><option>Found</option></select></div>
+<div><label>Category *</label><select name="category" required><option>Electronics</option><option>Books & Stationery</option><option>Clothing</option><option>Accessories</option><option>Other</option></select></div>
+<div><label>Date *</label><input name="date" type="date" required></div>
+<div><label>Location *</label><input name="location" required placeholder="e.g. Library, Block 34"></div>
+<div><label>Contact / safe contact method</label><input name="contact" placeholder="Do not share sensitive details"></div>
+<div class="full"><label>Description</label><textarea name="description" placeholder="Describe identifying details. Avoid posting sensitive information."></textarea></div>
+<div class="full form-actions"><button type="button" class="secondary" onclick="closeModal()">Cancel</button><button class="primary" type="submit">Publish listing</button></div>
+</form></div></div>
+<div class="modal" id="claimModal"><div class="modalbox"><h2>Claim request</h2><form id="claimForm"><div class="full"><label>Your name (or team demo name)</label><input name="name" required></div><div class="full"><label>Verification details (describe something not shown in listing)</label><textarea name="proof" required placeholder="Example: I can identify a unique mark or contents."></textarea></div><div class="full form-actions"><button type="button" class="secondary" onclick="closeClaim()">Cancel</button><button class="primary">Submit request</button></div></form></div></div>
+<script>
+const seed=[
+{id:1,title:"Black wireless earbuds",type:"Found",category:"Electronics",date:"2026-11-27",location:"Central Library, 2nd floor",description:"Black case, found near study tables.",contact:"Campus help desk",status:"Found",emoji:"🎧"},
+{id:2,title:"Engineering mathematics notebook",type:"Lost",category:"Books & Stationery",date:"2026-11-26",location:"Academic Block 34",description:"Blue notebook with handwritten class notes.",contact:"",status:"Lost",emoji:"📓"},
+{id:3,title:"Silver keychain with 3 keys",type:"Found",category:"Accessories",date:"2026-11-25",location:"Cafeteria entrance",description:"Keys attached to a small silver ring.",contact:"Security desk",status:"Found",emoji:"🔑"},
+{id:4,title:"Grey hoodie",type:"Lost",category:"Clothing",date:"2026-11-24",location:"Sports complex",description:"Grey sweatshirt left after evening practice.",contact:"",status:"Lost",emoji:"🧥"},
+{id:5,title:"Scientific calculator",type:"Lost",category:"Electronics",date:"2026-11-23",location:"Lecture hall 3",description:"Calculator with a small sticker on the back.",contact:"",status:"Lost",emoji:"🧮"},
+{id:6,title:"Student ID holder",type:"Found",category:"Accessories",date:"2026-11-22",location:"Bus stop near main gate",description:"Transparent holder. ID details are not displayed.",contact:"Campus help desk",status:"Found",emoji:"🪪"}
+];
+let items=JSON.parse(localStorage.getItem("lfItems")||"null")||seed;
+let quick="all",claimId=null;
+function save(){localStorage.setItem("lfItems",JSON.stringify(items))}
+function setQuick(v,b){quick=v;document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));b.classList.add("active");render()}
+function render(){
+ const q=document.getElementById("search").value.toLowerCase(),cat=document.getElementById("category").value,st=document.getElementById("status").value;
+ let filtered=items.filter(x=>(quick==="all"||x.status===quick)&&(!cat||x.category===cat)&&(!st||x.status===st)&&(`${x.title} ${x.description} ${x.location}`.toLowerCase().includes(q)));
+ document.getElementById("totalCount").textContent=items.length;document.getElementById("foundCount").textContent=items.filter(x=>x.type==="Found"&&x.status!=="Returned").length;document.getElementById("resolvedCount").textContent=items.filter(x=>["Returned","Claimed"].includes(x.status)).length;
+ const el=document.getElementById("cards");el.innerHTML=filtered.length?filtered.map(x=>`<article class="card"><div class="image">${x.emoji||"📦"}</div><div class="content"><span class="badge ${x.type.toLowerCase()}">${x.status}</span><h3>${esc(x.title)}</h3><div class="meta">📍 ${esc(x.location)}<br>📅 ${esc(x.date)}<br>🏷 ${esc(x.category)}</div><p>${esc(x.description||"No description provided.")}</p><div class="cardfoot"><button class="secondary" onclick="claim(${x.id})">I may be the owner</button><button class="secondary" onclick="markResolved(${x.id})">Mark returned</button></div></div></article>`).join(""):`<div class="empty">No matching listings. Try changing filters or report a new item.</div>`;
+}
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function openModal(){document.getElementById("modal").classList.add("open")}
+function closeModal(){document.getElementById("modal").classList.remove("open")}
+document.getElementById("itemForm").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.target);let type=f.get("type");items.unshift({id:Date.now(),title:f.get("title"),type,category:f.get("category"),date:f.get("date"),location:f.get("location"),contact:f.get("contact"),description:f.get("description"),status:type,emoji:({Electronics:"💻","Books & Stationery":"📚",Clothing:"👕",Accessories:"🎒",Other:"📦"})[f.get("category")]});save();e.target.reset();closeModal();render();alert("Listing added to this browser prototype!")});
+function claim(id){claimId=id;document.getElementById("claimModal").classList.add("open")}
+function closeClaim(){document.getElementById("claimModal").classList.remove("open")}
+document.getElementById("claimForm").addEventListener("submit",e=>{e.preventDefault();let f=new FormData(e.target);alert("Claim request recorded for demo: "+f.get("name")+". In a real system, this would be reviewed by campus staff.");e.target.reset();closeClaim()});
+function markResolved(id){let x=items.find(x=>x.id===id);if(x){x.status="Returned";save();render()}}
+render();
+</script></body></html>
